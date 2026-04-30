@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Registration Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome for gorgeous icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for successful submission -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body class="h-full flex items-center justify-center font-sans antialiased text-slate-200 px-4 py-12 sm:px-6 lg:px-8 bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950">
+
+    <div class="max-w-md w-full space-y-8 bg-slate-900/60 backdrop-blur-xl p-8 rounded-2xl shadow-2xl border border-slate-800/80 transition-all duration-300">
+        <!-- Header -->
+        <div class="text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-500/10 text-indigo-400 mb-4 ring-1 ring-indigo-500/20 shadow-[0_0_25px_-5px_rgba(99,102,241,0.4)]">
+                <i class="fa-solid fa-user-plus text-2xl"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-white bg-linear-to-r from-white to-indigo-200 bg-clip-text text-transparent">Create Account</h1>
+            <p class="mt-2 text-sm text-slate-400">Join our secure platform in just a few steps</p>
+        </div>
+
+        <!-- Form -->
+        <form class="mt-8 space-y-6" id="registrationForm" onsubmit="handleFormSubmit(event)">
+            
+            <!-- Username Field -->
+            <div class="space-y-1">
+                <label for="username" class="block text-sm font-medium text-slate-300">Username</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <input type="text" id="username" name="username" 
+                        class="block w-full pl-10 pr-3 py-2.5 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-slate-800 transition-all text-sm" 
+                        placeholder="Enter your username"
+                        oninput="validateUsername()" required>
+                </div>
+                <!-- Username Error Messages -->
+                <div id="username-errors" class="mt-2 space-y-1 text-xs">
+                    <p id="u-len-min" class="text-slate-400 flex items-center gap-1.5 transition-colors duration-200">
+                        <i class="fa-solid fa-circle-dot text-[8px]"></i> Must be at least 5 characters
+                    </p>
+                    <p id="u-len-max" class="text-slate-400 flex items-center gap-1.5 transition-colors duration-200">
+                        <i class="fa-solid fa-circle-dot text-[8px]"></i> Must be 15 characters or less
+                    </p>
+                </div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="space-y-1">
+                <label for="email" class="block text-sm font-medium text-slate-300">Email Address</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                        <i class="fa-solid fa-envelope"></i>
+                    </div>
+                    <input type="email" id="email" name="email" 
+                        class="block w-full pl-10 pr-3 py-2.5 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-slate-800 transition-all text-sm" 
+                        placeholder="you@example.com"
+                        oninput="validateEmail()" required>
+                </div>
+                <!-- Email Error Message -->
+                <div id="email-errors" class="mt-2 space-y-1 text-xs hidden">
+                    <p id="e-valid" class="text-red-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-exclamation"></i> Please enter a valid email address
+                    </p>
+                </div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="space-y-1">
+                <label for="password" class="block text-sm font-medium text-slate-300">Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <input type="password" id="password" name="password" 
+                        class="block w-full pl-10 pr-10 py-2.5 bg-slate-800/50 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:bg-slate-800 transition-all text-sm" 
+                        placeholder="Create strong password"
+                        oninput="validatePassword()" required>
+                    <button type="button" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-indigo-400 transition-colors focus:outline-hidden">
+                        <i id="eye-icon" class="fa-solid fa-eye"></i>
+                    </button>
+                </div>
+                
+                <!-- Password Requirements / Errors -->
+                <div id="password-errors" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs p-3 bg-slate-950/40 rounded-lg border border-slate-800/50">
+                    <p id="p-length" class="text-red-400 flex items-center gap-1.5 transition-colors duration-200">
+                        <i class="fa-solid fa-circle-xmark text-[10px]"></i> Min 8 characters
+                    </p>
+                    <p id="p-uppercase" class="text-red-400 flex items-center gap-1.5 transition-colors duration-200">
+                        <i class="fa-solid fa-circle-xmark text-[10px]"></i> One uppercase letter
+                    </p>
+                    <p id="p-special" class="text-red-400 flex items-center gap-1.5 transition-colors duration-200">
+                        <i class="fa-solid fa-circle-xmark text-[10px]"></i> One special character
+                    </p>
+                    <p id="p-spaces" class="text-red-400 flex items-center gap-1.5 transition-colors duration-200">
+                        <i class="fa-solid fa-circle-xmark text-[10px]"></i> No spaces allowed
+                    </p>
+                </div>
+            </div>
+
+            <!-- Submit Button -->
+            <button type="submit" id="submitBtn"
+                class="w-full py-3 px-4 flex justify-center items-center gap-2 border border-transparent rounded-xl shadow-lg text-sm font-semibold text-white bg-linear-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900 cursor-not-allowed opacity-60 transition-all" 
+                disabled>
+                <i class="fa-solid fa-shield-halved"></i> Create Secure Account
+            </button>
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-sm w-full text-center shadow-2xl relative transform scale-95 transition-transform duration-300" id="modalCard">
+            <div class="w-16 h-16 bg-green-500/20 text-green-400 rounded-full flex items-center justify-center mx-auto mb-4 ring-4 ring-green-500/10">
+                <i class="fa-solid fa-circle-check text-3xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Registration Successful!</h3>
+            <p class="text-slate-400 text-sm mb-6">Welcome aboard. Your account meets all security standards.</p>
+            <button onclick="closeModal()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-sm font-medium rounded-xl transition-colors border border-slate-700">
+                Proceed to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Client Script -->
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById("password");
+            const eyeIcon = document.getElementById("eye-icon");
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                eyeIcon.classList.remove("fa-eye");
+                eyeIcon.classList.add("fa-eye-slash");
+            } else {
+                passwordInput.type = "password";
+                eyeIcon.classList.remove("fa-eye-slash");
+                eyeIcon.classList.add("fa-eye");
+            }
+        }
+
+        function updateValidationState(elementId, isValid) {
+            const el = document.getElementById(elementId);
+            const icon = el.querySelector("i");
+            
+            if (isValid) {
+                el.classList.remove("text-red-400", "text-slate-400");
+                el.classList.add("text-emerald-400");
+                if (icon) {
+                    icon.className = "fa-solid fa-circle-check text-[10px]";
+                }
+            } else {
+                el.classList.remove("text-emerald-400", "text-slate-400");
+                el.classList.add("text-red-400");
+                if (icon) {
+                    icon.className = "fa-solid fa-circle-xmark text-[10px]";
+                }
+            }
+        }
+
+        function updateNeutralState(elementId, isNeutral, isValid) {
+            const el = document.getElementById(elementId);
+            const icon = el.querySelector("i");
+
+            if (isNeutral) {
+                el.classList.remove("text-red-400", "text-emerald-400");
+                el.classList.add("text-slate-400");
+                if (icon) {
+                    icon.className = "fa-solid fa-circle-dot text-[8px]";
+                }
+            } else {
+                updateValidationState(elementId, isValid);
+            }
+        }
+
+        function validateUsername() {
+            const username = document.getElementById("username").value;
+            const uLenMin = username.length >= 5;
+            const uLenMax = username.length > 0 && username.length <= 15;
+
+            // Length >= 5
+            if (username.length === 0) {
+                updateNeutralState("u-len-min", true, false);
+                updateNeutralState("u-len-max", true, false);
+            } else {
+                updateValidationState("u-len-min", uLenMin);
+                updateValidationState("u-len-max", uLenMax);
+            }
+
+            checkOverallFormValidity();
+            return uLenMin && uLenMax;
+        }
+
+        function validateEmail() {
+            const email = document.getElementById("email").value;
+            const emailErrors = document.getElementById("email-errors");
+            
+            // Simple email regex
+            const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            
+            if (email.length > 0) {
+                if (!isValid) {
+                    emailErrors.classList.remove("hidden");
+                } else {
+                    emailErrors.classList.add("hidden");
+                }
+            } else {
+                emailErrors.classList.add("hidden");
+            }
+            
+            checkOverallFormValidity();
+            return isValid || email.length === 0; // Return valid or empty (empty will trigger HTML5 required)
+        }
+
+        function validatePassword() {
+            const password = document.getElementById("password").value;
+            
+            // Conditions
+            const isMinLength = password.length >= 8;
+            const hasUppercase = /[A-Z]/.test(password);
+            const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+            const hasNoSpaces = !/\s/.test(password) && password.length > 0;
+
+            if (password.length === 0) {
+                // Return all to default red/not met
+                updateValidationState("p-length", false);
+                updateValidationState("p-uppercase", false);
+                updateValidationState("p-special", false);
+                updateValidationState("p-spaces", false);
+            } else {
+                updateValidationState("p-length", isMinLength);
+                updateValidationState("p-uppercase", hasUppercase);
+                updateValidationState("p-special", hasSpecial);
+                updateValidationState("p-spaces", hasNoSpaces && !/\s/.test(password));
+            }
+
+            const allValid = isMinLength && hasUppercase && hasSpecial && hasNoSpaces;
+            checkOverallFormValidity();
+            return allValid;
+        }
+
+        function checkOverallFormValidity() {
+            const username = document.getElementById("username").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const submitBtn = document.getElementById("submitBtn");
+
+            const uValid = username.length >= 5 && username.length <= 15;
+            const eValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            const pValid = password.length >= 8 && 
+                           /[A-Z]/.test(password) && 
+                           /[!@#$%^&*(),.?":{}|<>]/.test(password) && 
+                           !/\s/.test(password);
+
+            if (uValid && eValid && pValid) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove("cursor-not-allowed", "opacity-60");
+                submitBtn.classList.add("hover:scale-[1.02]", "active:scale-[0.98]");
+            } else {
+                submitBtn.disabled = true;
+                submitBtn.classList.add("cursor-not-allowed", "opacity-60");
+                submitBtn.classList.remove("hover:scale-[1.02]", "active:scale-[0.98]");
+            }
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            // Run confetti!
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+
+            // Show success modal
+            const modal = document.getElementById("successModal");
+            const modalCard = document.getElementById("modalCard");
+            
+            modal.classList.remove("hidden");
+            setTimeout(() => {
+                modal.classList.remove("opacity-0");
+                modalCard.classList.remove("scale-95");
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("successModal");
+            const modalCard = document.getElementById("modalCard");
+            
+            modal.classList.add("opacity-0");
+            modalCard.classList.add("scale-95");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                // Reset form
+                document.getElementById("registrationForm").reset();
+                validatePassword();
+                validateUsername();
+                validateEmail();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
